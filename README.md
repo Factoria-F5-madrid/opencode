@@ -27,7 +27,8 @@ style: |
   section.portada h1 { color: var(--f5); font-size: 90px; margin-bottom: 0; }
   section.portada p { color: var(--coral); font-size: 32px; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
-  .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; font-size: 20px; }
+  .cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; font-size: 20px; }
+  .cols3 > div { border: 2px solid var(--f5); border-radius: 8px; background: #FFF8F5; padding: 14px 18px; }
   section::after { color: var(--gris); }
 ---
 
@@ -46,21 +47,23 @@ El agente open source
 <div>
 
 1. ¿Qué es OpenCode?
-2. Instalación y setup
-3. Primeros pasos
-4. Arquitectura del agente
-5. Contexto
-6. **Práctica: Contexto**
+2. Instalación
+3. Elegir modelo
+4. Primeros pasos: modos de agente y comandos
+5. Archivo de configuración
+6. Arquitectura del agente
+7. Contexto
+8. Agent Skills
 
 </div>
 <div>
 
-7. Tools
-8. **Práctica: Tools**
-9. Extensiones
-10. **Práctica: Agente personalizado**
-11. Consejo práctico
-12. Recursos y próximos pasos
+9. **Práctica: Contexto**
+10. Tools y MCP
+11. **Práctica: Tools**
+12. Extensiones
+13. **Práctica: Agente personalizado**
+14. Recursos y próximos pasos
 
 </div>
 </div>
@@ -71,13 +74,14 @@ El agente open source
 
 > OpenCode no es "otro IDE". El agente razona, ejecuta herramientas, edita archivos e itera hasta resolver la tarea: tú describes el objetivo y revisas el resultado.
 
-**Tú describes** → Agente planifica → Agente edita → Agente ejecuta → Agente corrige → **Tú revisas**
+
+> **Tú describes** → Agente planifica → Agente edita → Agente ejecuta → Agente corrige → **Tú revisas**
 
 <div class="cols3">
 <div>
 
 ### Open source
-Inspecciona y adapta el código a tus necesidades.
+Desarrollado principalmente en TypeScript; trabaja con proyectos en otros lenguajes.
 
 </div>
 <div>
@@ -96,34 +100,29 @@ MCP, plugins, skills, subagentes.
 
 ---
 
-## Instalación y primer setup
+## Instalación
 
-<div class="cols">
-<div>
-
-### 1. Instalar OpenCode
+### Instalar OpenCode
 
 - **IDE AI-first (Desktop):** app nativa recomendada — [opencode.ai/download](https://opencode.ai/download)
-- **VS Code Extension:** chat integrado en el editor — ID `sst-dev.opencode`
-- **TUI (Terminal UI):** directo desde la terminal; más control, más potencia
+- **VS Code Extension:** chat integrado en el editor — ID.
+- **TUI (Terminal UI):** directo desde la terminal; más control, más potencia. Escribe opencode en el terminal. https://opencode.ai/product
 
-</div>
-<div>
+---
 
-### 2. Elegir modelo
+## Elegir modelo
 
 Lo más fácil es empezar con los modelos por defecto de **OpenCode Zen**, pero hay más opciones:
 
-- **API remota de pago:** Anthropic, OpenAI, Gemini, etc.
-- **Gratuitas (por tiempo limitado):** [Hugging Face](https://huggingface.co/), [NVIDIA](https://build.nvidia.com/explore/discover), [Groq](https://groq.com/), [OpenRouter](https://openrouter.ai/)
-- **Ollama local:** con 32 GB de RAM → modelos de 24–32B. Privacidad total, sin coste.
+- **API remota de pago:** Anthropic, OpenAI, Gemini, etc. Ver en Connect provider pide clave de API
+- **Gratuitas (por tiempo limitado):** [Hugging Face](https://huggingface.co/), [NVIDIA](https://build.nvidia.com/explore/discover), [Groq](https://groq.com/), [OpenRouter](https://openrouter.ai/), https://ollama.com/settings. Ver en Connect provider pide clave de API.
+- **[Ollama](https://ollama.com/download) local:** herramienta para descargar y ejecutar modelos de lenguaje en tu propio equipo, sin depender de una API en la nube. Con 32 GB de RAM puedes probar modelos de 24–32B. Lista de modelos: https://ollama.com/library
 
 ```bash
+ollama list
+ollama pull gemma4
 ollama launch opencode
 ```
-
-</div>
-</div>
 
 ---
 
@@ -132,14 +131,19 @@ ollama launch opencode
 <div class="cols">
 <div>
 
-### Modos de agente (Tab para cambiar)
+### Modos de agente
+
+Tab para cambiar si están en la terminal o en la parte inferior en la app
 
 | Modo | Qué hace |
 |---|---|
 | **Plan** | Piensa antes de actuar, sin editar archivos |
 | **Build** | Edita archivos y ejecuta herramientas |
 
-### Básicos
+</div>
+<div>
+
+### Comandos básicos en el terminal
 
 | Comando | Qué hace |
 |---|---|
@@ -149,11 +153,22 @@ ollama launch opencode
 | `/new` · `/exit` | Nueva sesión limpia o salir |
 
 </div>
-<div>
+</div>
 
-### Comandos personalizados
 
-Archivos `.md` que invocas manualmente con `/nombre`. Se guardan en `~/.config/opencode/commands/` o en el proyecto. [Más info](https://opencode.ai/docs/commands)
+---
+
+## Archivo de configuración
+
+Global: `~/.config/opencode/opencode.jsonc` · 
+Proyecto: `opencode.json`
+
+```json
+{ "$schema": "https://opencode.ai/config.json",
+  "default_agent": "plan" }
+```
+
+Comandos personalizados `.md` que invocas manualmente con `/nombre`. Se guardan en `~/.config/opencode/commands/` o en el proyecto. https://opencode.ai/docs/commands
 
 ```markdown
 # commands/summarize.md
@@ -164,17 +179,10 @@ Give me a brief overview of this project.
 What is it for and what are the main files?
 ```
 
-### Archivo de configuración
-
-Global: `~/.config/opencode/opencode.json` · Proyecto: `opencode.json`
-
-```json
-{ "$schema": "https://opencode.ai/config.json",
-  "default_agent": "plan" }
-```
-
 </div>
 </div>
+
+
 
 ---
 
@@ -182,7 +190,7 @@ Global: `~/.config/opencode/opencode.json` · Proyecto: `opencode.json`
 
 **Goal** (lo que pides) → **Context** (lo que sabe) → **Model** (LLM elegido) → **Tools** (lo que puede) → **Actions** (edita, ejecuta) → **Result** (tú revisas)
 
-> La calidad de un agente depende menos del modelo de lo que parece. Depende principalmente del **contexto que tiene y las herramientas que puede usar**.
+> **LLM:** interpreta y genera respuestas. **Agente:** combina un LLM con contexto y herramientas para planificar y ejecutar tareas; su calidad también depende de esos elementos.
 
 <div class="cols3">
 <div>
@@ -223,6 +231,17 @@ Cómo ampliar y personalizar la arquitectura.
 
 > **Pregunta clave:** ¿esto aporta conocimiento al agente? → **Contexto**
 
+</div>
+</div>
+
+---
+
+## Agent Skills
+
+Una **skill** reúne instrucciones y, opcionalmente, scripts o recursos para una tarea concreta. El agente la carga cuando la necesita.
+
+- **[agentskills.io](https://agentskills.io/):** define el formato abierto Agent Skills y explica cómo crear una skill.
+
 ```text
 my-skill/
 ├── SKILL.md   ← requerido
@@ -230,8 +249,15 @@ my-skill/
 └── assets/
 ```
 
-</div>
-</div>
+- **[skills.sh](https://skills.sh/):** directorio para descubrir skills de la comunidad y consultar cómo instalarlas.
+
+Ejemplo de instalación para OpenCode:
+
+```bash
+npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices -a opencode
+```
+
+> Revisa la fuente y el contenido antes de instalar una skill.
 
 ---
 
@@ -239,7 +265,7 @@ my-skill/
 
 ## Práctica 1 — Contexto
 
-Crea tu AGENTS.md, tu primera skill y compacta tu contexto
+Explora una skill y aprende a compactar el contexto
 
 ---
 
@@ -252,26 +278,32 @@ Crea tu AGENTS.md, tu primera skill y compacta tu contexto
 # OpenCode genera un AGENTS.md con el contexto del repo
 ```
 
-**02 · Descarga y utiliza una skill.** Prueba "crea un componente" y pide que lo revise según la skill: el agente la cargará.
+**02 · Gestiona el contexto.** Cuando se llene, compáctalo. Usa `/session` para volver a sesiones anteriores.
 
 ```bash
-# instala y descarga
-npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices
-```
-
-**03 · Compacta el contexto cuando se llene.** Usa `/session` para volver a sesiones anteriores y revisar el contexto.
-
-```bash
-/compact   # resume tokens y continúa
+/compact   # resume el contexto y continúa
 /new       # nueva sesión si necesitas empezar limpio
 ```
 
 ---
 
-## Tools — lo que el agente puede hacer
+## Práctica 1 — Contexto
 
-<div class="cols">
-<div>
+**03 · Instala y explora una skill.**
+
+Desde la terminal del proyecto:
+
+```bash
+npx skills add wshobson/agents --skill python-testing-patterns
+```
+
+`npx` puede pedir permiso para descargar el paquete `skills`. Selecciona OpenCode en el instalador, revisa la skill instalada y abre una sesión nueva con `/new`.
+
+Pide al agente: «Carga `@python-testing-patterns` y resume sus instrucciones».
+
+---
+
+## Tools — lo que el agente puede hacer
 
 ### Built-in
 
@@ -285,25 +317,27 @@ npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices
 > **Pregunta clave:** ¿esto permite hacer algo? → **Tool**
 > Capacidad atómica (ej.: buscar información actualizada).
 
-</div>
-<div>
+---
 
-### MCP — Model Context Protocol
+## MCP — Model Context Protocol
 
-Cualquier API, base de datos o servicio puede convertirse en herramienta del agente.
+Estándar abierto que conecta agentes con herramientas y fuentes de datos externas. Un **servidor MCP** ofrece esas capacidades al agente: por ejemplo, Playwright permite interactuar con páginas web.
+
+- **[modelcontextprotocol.io](https://modelcontextprotocol.io/):** documentación y especificación del protocolo.
+- **[mcp.directory](https://mcp.directory/):** directorio para descubrir servidores MCP.
 
 ```json
-"mcp": {
-  "context7": {
-    "type": "remote",
-    "url": "https://mcp.context7.com/mcp",
-    "headers": { "API_KEY": "..." }
+{
+  "mcp": {
+    "servers": {
+      "playwright": {
+        "type": "local",
+        "command": ["npx", "-y", "@playwright/mcp@latest"]
+      }
+    }
   }
 }
 ```
-
-</div>
-</div>
 
 ---
 
@@ -311,30 +345,25 @@ Cualquier API, base de datos o servicio puede convertirse en herramienta del age
 
 ## Práctica 2 — Tools y MCP
 
-Conecta Context7 y úsalo en una consulta real
+Conecta Playwright y úsalo para explorar una página web
 
 ---
 
 ## Práctica 2 — Tools y MCP
 
-**01 · Instala y configura Context7.** Da al agente la documentación actualizada de React, Next.js, etc.
+**01 · Configura Playwright MCP.** Requiere Node.js 20 o superior. En la terminal del proyecto:
 
 ```bash
-npx ctx7@latest setup
-# Añade el MCP a tu config de OpenCode automáticamente (global)
+opencode mcp add playwright -- npx -y @playwright/mcp@latest
+opencode mcp list
 ```
 
-**02 · Úsalo en tu prompt o añádelo en el agente.** También funciona solo: el AGENTS.md indica al agente cuándo usarlo.
+Comprueba que `playwright` aparece conectado. Reinicia OpenCode si ya estaba abierto.
+
+**02 · Pide al agente que explore una página** con Playwright:
 
 ```text
-Crea un middleware de Next.js con JWT use context7
-```
-
-**03 · Haz una pregunta y que revise la documentación.** Context7 controla la fuente de conocimiento del LLM sobre una tecnología concreta.
-
-```text
-Show me how to create nested routes using React Router v5.
-Show me how to create nested routes using React Router v7.
+Abre https://example.com con Playwright y dime el título y los enlaces de la página.
 ```
 
 ---
@@ -400,15 +429,13 @@ Especializados · se invocan con `@nombre` · modelo y permisos propios
 
 <!-- _class: lead -->
 
-## Práctica 3 — Agente personalizado
-
-Crea un subagente personalizado
+## Práctica 3 — Crea un subagente personalizado
 
 ---
 
-## Práctica 3 — Agente personalizado
+## Práctica 3 — Subagente personalizado
 
-**01 · Crea un agente personalizado para revisar código.** Optimiza el uso de los modelos para tareas específicas.
+**01 · Crea un subagente personalizado para revisar código.** Los subagentes pueden tener un modelo y un prompt específicos para su tarea. Configúralo en `~/.config/opencode/opencode.json`.
 
 ```jsonc
 "code-reviewer": {
@@ -426,41 +453,6 @@ Crea un subagente personalizado
 
 ---
 
-## Consejo práctico — Worktrees
-
-<div class="cols">
-<div>
-
-**Problema:** dos sesiones de OpenCode en el mismo repo pueden pisarse los archivos.
-
-> Sesión A refactoriza auth
-> Sesión B añade feature
-> → Ambas tocan los mismos archivos
-
-**Solución:** `git worktree` crea directorios físicos separados vinculados al mismo `.git`.
-
-```bash
-# Crea directorio separado con nueva rama
-git worktree add ../feature-auth -b feature/auth
-# Sesión A en ./my-repo
-# Sesión B en ../feature-auth
-# Mismo .git, cero conflictos
-```
-
-</div>
-<div>
-
-- **2005** → Nace Git.
-- **2015 (Git 2.5)** → Se introduce `git worktree` (con `add` y `prune`).
-- **2016 (Git 2.10)** → Se añaden `lock` y `unlock`.
-- **2018 (Git 2.17)** → Se incorporan `move` y `remove` para gestionar mejor los worktrees.
-- **2024–2026** → Su adopción se dispara gracias a los agentes de IA (OpenCode, Claude Code, Codex, etc.): cada agente trabaja en su propio directorio sin interferir con los demás.
-
-</div>
-</div>
-
----
-
 ## Recursos y siguientes pasos
 
 | Recurso | Enlaces |
@@ -468,6 +460,3 @@ git worktree add ../feature-auth -b feature/auth
 | Documentación oficial | [opencode.ai](https://opencode.ai) |
 | Curso interactivo | [opencode.school](https://opencode.school) |
 | Código fuente | [github.com/anomalyco/opencode](https://github.com/anomalyco/opencode) |
-| MCP | [mcp.directory](https://mcp.directory) · [modelcontextprotocol.io](https://modelcontextprotocol.io) |
-| Context7 | [context7.com](https://context7.com) |
-| AgentSkills | [skills.sh](https://skills.sh) · [agentskills.io](https://agentskills.io) |
